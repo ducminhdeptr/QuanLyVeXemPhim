@@ -1,0 +1,86 @@
+@model IEnumerable<CineTicketSystem.Models.Phim>
+@{
+    ViewData["Title"] = "Quản lý Phim";
+}
+
+<div class="space-y-6">
+    <div class="flex justify-between items-center bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-md">
+        <div>
+            <h3 class="text-lg font-bold text-white uppercase tracking-wider">Danh Sách Phim</h3>
+            <p class="text-sm text-zinc-400">Quản lý danh sách các phim đang và sắp chiếu</p>
+        </div>
+        <a href="@Url.Action("Create", "Phim")" class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition duration-150 transform hover:-translate-y-0.5 shadow-lg shadow-red-950/30">
+            Thêm Phim Mới
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-zinc-950 text-zinc-400 text-xs font-bold uppercase tracking-wider border-b border-zinc-800">
+                    <th class="px-6 py-4">Phim</th>
+                    <th class="px-6 py-4">Thời Lượng</th>
+                    <th class="px-6 py-4">Thể Loại</th>
+                    <th class="px-6 py-4">Trạng Thái</th>
+                    <th class="px-6 py-4 text-right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800 text-sm text-zinc-300">
+                @foreach (var item in Model)
+                {
+                    <tr class="hover:bg-zinc-900/60 transition">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-14 bg-zinc-950 border border-zinc-800 rounded-md overflow-hidden flex-shrink-0 flex items-center justify-center">
+                                    @if (!string.IsNullOrEmpty(item.HinhAnh) && !item.HinhAnh.StartsWith("url"))
+                                    {
+                                        <img src="@item.HinhAnh" alt="@item.TenPhim" class="w-full h-full object-cover" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-[9px] text-zinc-600 font-bold uppercase">Poster</span>
+                                    }
+                                </div>
+                                <div>
+                                    <strong class="text-white block">@item.TenPhim</strong>
+                                    <span class="text-xs text-zinc-500">Khởi chiếu: @item.NgayTao.ToString("dd/MM/yyyy")</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">@item.ThoiLuong phút</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-1 rounded bg-zinc-950 border border-zinc-800 text-xs font-semibold text-zinc-300">
+                                @item.TheLoai?.TenTheLoai
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-1 rounded text-xs font-bold @(item.TrangThai == "Đang chiếu" ? "bg-emerald-600/10 text-emerald-500" : "bg-amber-600/10 text-amber-500")">
+                                @item.TrangThai
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right space-x-2">
+                            <a href="@Url.Action("Edit", "Phim", new { id = item.Id })" class="text-blue-500 hover:text-blue-400 font-semibold transition">Sửa</a>
+                            <a href="@Url.Action("Delete", "Phim", new { id = item.Id })" class="text-red-500 hover:text-red-400 font-semibold transition">Xóa</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="bg-zinc-950 px-6 py-4 border-t border-zinc-800 flex items-center justify-between">
+            <span class="text-xs text-zinc-500">Trang @ViewBag.CurrentPage / @ViewBag.TotalPages</span>
+            <div class="flex gap-2">
+                @if (ViewBag.CurrentPage > 1)
+                {
+                    <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage - 1 })" class="px-3.5 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs font-semibold hover:bg-zinc-800 transition">Trước</a>
+                }
+                @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                {
+                    <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1 })" class="px-3.5 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs font-semibold hover:bg-zinc-800 transition">Sau</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

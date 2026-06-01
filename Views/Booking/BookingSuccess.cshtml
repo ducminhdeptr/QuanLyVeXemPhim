@@ -1,0 +1,67 @@
+@model CineTicketSystem.Models.HoaDon
+@{
+    ViewData["Title"] = "Đặt vé thành công";
+    var firstTicket = Model.ChiTietVes.FirstOrDefault();
+    var movieName = firstTicket?.SuatChieu?.Phim?.TenPhim ?? "Phim";
+    var showtimeDate = firstTicket?.SuatChieu?.NgayChieu.ToString("dd/MM/yyyy") ?? "";
+    var showtimeTime = firstTicket?.SuatChieu?.GioBatDau.ToString("HH:mm") ?? "";
+    var roomName = firstTicket?.SuatChieu?.TenPhong ?? "";
+    var seatCodes = string.Join(", ", Model.ChiTietVes.Select(t => t.MaGhe));
+}
+
+<div class="min-h-screen py-12 px-4 bg-zinc-950 flex flex-col justify-center sm:px-6 lg:px-8">
+    <div class="max-w-2xl mx-auto w-full bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden shadow-2xl">
+        <!-- Success Banner -->
+        <div class="bg-gradient-to-r from-red-600 to-red-700 p-8 text-center text-white relative">
+            <span class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/20 border border-white/30 text-white mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </span>
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-wider uppercase">ĐẶT VÉ THÀNH CÔNG!</h1>
+            <p class="mt-2 text-zinc-100 text-sm">Hóa đơn mã số #@Model.Id đã được thanh toán</p>
+        </div>
+
+        <!-- Ticket info details -->
+        <div class="p-8 space-y-6">
+            <div class="border-b border-zinc-800 pb-6">
+                <h2 class="text-xl font-bold text-white tracking-wider mb-2">@movieName</h2>
+                <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-zinc-400">
+                    <p><strong class="text-zinc-300">Rạp:</strong> @roomName</p>
+                    <p><strong class="text-zinc-300">Ngày chiếu:</strong> @showtimeDate</p>
+                    <p><strong class="text-zinc-300">Giờ chiếu:</strong> @showtimeTime</p>
+                </div>
+            </div>
+
+            <!-- Seat grid code and prices -->
+            <div class="grid grid-cols-2 gap-6 border-b border-zinc-800 pb-6 text-sm">
+                <div>
+                    <span class="block text-zinc-500 uppercase font-bold text-xs tracking-wider mb-1">Họ tên người nhận</span>
+                    <strong class="text-white text-base">@Model.TenKhachHang</strong>
+                </div>
+                <div>
+                    <span class="block text-zinc-500 uppercase font-bold text-xs tracking-wider mb-1">Số điện thoại</span>
+                    <strong class="text-white text-base">@Model.SoDienThoai</strong>
+                </div>
+                <div>
+                    <span class="block text-zinc-500 uppercase font-bold text-xs tracking-wider mb-1">Danh sách ghế</span>
+                    <strong class="text-red-500 text-base font-mono tracking-wider">@seatCodes</strong>
+                </div>
+                <div>
+                    <span class="block text-zinc-500 uppercase font-bold text-xs tracking-wider mb-1">Tổng tiền thanh toán</span>
+                    <strong class="text-red-500 text-lg font-black">@string.Format("{0:N0} VNĐ", Model.TongTien)</strong>
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                <a href="@Url.Action("Index", "Home")" class="flex-1 text-center py-4 bg-zinc-950 border border-zinc-800 hover:bg-zinc-800 text-sm font-bold text-white rounded-xl transition duration-150">
+                    Tiếp tục mua vé
+                </a>
+                <button onclick="window.print()" class="flex-grow text-center py-4 bg-red-600 hover:bg-red-700 text-sm font-bold text-white rounded-xl transition duration-150 shadow-lg shadow-red-950/40">
+                    In hóa đơn vé
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

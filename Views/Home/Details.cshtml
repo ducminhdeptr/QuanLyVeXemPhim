@@ -1,0 +1,268 @@
+@model CineTicketSystem.Models.Phim
+@{
+    ViewData["Title"] = Model.TenPhim;
+    var showtimes = ViewBag.Showtimes as IEnumerable<CineTicketSystem.Models.SuatChieu> ?? new List<CineTicketSystem.Models.SuatChieu>();
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Back button -->
+    <a href="@Url.Action("Index", "Home")" class="inline-flex items-center text-sm font-semibold text-zinc-400 hover:text-white mb-8 transition gap-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Quay lại trang chủ
+    </a>
+
+    <!-- Movie Details Banner -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 bg-zinc-900/50 border border-zinc-900 rounded-3xl p-8 backdrop-blur-md shadow-2xl">
+        <!-- Movie Poster -->
+        <div class="w-full rounded-2xl overflow-hidden shadow-lg bg-zinc-950 aspect-[3/4.2] flex items-center justify-center border border-zinc-800">
+            @if (!string.IsNullOrEmpty(Model.HinhAnh) && Model.HinhAnh != "url1" && Model.HinhAnh != "url2" && Model.HinhAnh != "url3" && Model.HinhAnh != "url4" && Model.HinhAnh != "url5" && Model.HinhAnh != "url6" && Model.HinhAnh != "url7" && !Model.HinhAnh.StartsWith("url"))
+            {
+                <img src="@Model.HinhAnh" alt="@Model.TenPhim" class="w-full h-full object-cover" />
+            }
+            else
+            {
+                <div class="text-center p-6">
+                    <svg class="w-16 h-16 text-red-600/50 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+                    <span class="text-sm text-zinc-500 uppercase tracking-widest block">Premium Movie Poster</span>
+                </div>
+            }
+        </div>
+
+        <!-- Movie Details Info -->
+        <div class="lg:col-span-2 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-red-600/20 text-red-500 border border-red-600/30 text-xs font-semibold px-3 py-1 rounded-md uppercase tracking-wider">
+                        @Model.TheLoai?.TenTheLoai
+                    </span>
+                    <span class="bg-zinc-800 text-zinc-300 text-xs font-semibold px-3 py-1 rounded-md">
+                        @Model.ThoiLuong phút
+                    </span>
+                </div>
+                
+                <h1 class="text-3xl md:text-5xl font-black text-white tracking-wider mb-6">@Model.TenPhim</h1>
+                
+                <div class="space-y-4 text-zinc-300 text-sm md:text-base leading-relaxed">
+                    <p><strong class="text-white">Trạng thái:</strong> @Model.TrangThai</p>
+                    <p><strong class="text-white">Ngày khởi chiếu:</strong> @Model.NgayTao.ToString("dd/MM/yyyy")</p>
+                    <p class="border-t border-zinc-800 pt-4 mt-4"><strong class="text-white block mb-2">Tóm tắt phim:</strong> @Model.MoTa</p>
+                </div>
+            </div>
+            
+            <!-- Showtimes Select -->
+            <div class="mt-8 border-t border-zinc-800 pt-6">
+                <h3 class="text-lg font-bold text-white tracking-wider mb-4">CHỌN SUẤT CHIẾU</h3>
+                @if (!showtimes.Any())
+                {
+                    <p class="text-zinc-500 text-sm">Hiện tại phim chưa có lịch chiếu mới.</p>
+                }
+                else
+                {
+                    <div class="flex flex-wrap gap-3">
+                        @foreach (var show in showtimes)
+                        {
+                            <button onclick="loadSeats(@show.Id)" class="showtime-btn px-6 py-3 bg-zinc-950 border border-zinc-800 rounded-xl text-center hover:bg-red-600 hover:border-transparent hover:text-white transition duration-150 cursor-pointer focus:outline-none" id="btn-showtime-@show.Id">
+                                <div class="text-xs text-zinc-400 font-medium">@show.NgayChieu.ToString("dd/MM/yyyy")</div>
+                                <div class="text-lg font-extrabold text-white mt-1">@show.GioBatDau.ToString("HH:mm")</div>
+                                <div class="text-[10px] text-zinc-500 mt-1 uppercase font-semibold">@show.TenPhong</div>
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- AJAX Seat Map Container -->
+    <div id="booking-section" class="mt-12 hidden scroll-mt-24">
+        <div class="bg-zinc-900/50 border border-zinc-900 rounded-3xl p-8 backdrop-blur-md shadow-2xl">
+            <h2 class="text-2xl font-bold tracking-wider text-white text-center mb-2">CHỌN GHẾ XEM PHIM</h2>
+            <p class="text-sm text-zinc-400 text-center mb-8" id="booking-subtitle">Phòng chiếu và Suất chiếu</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
+                <!-- Seat Map -->
+                <div class="lg:col-span-2">
+                    <!-- Screen -->
+                    <div class="relative w-full max-w-xl mx-auto mb-16">
+                        <div class="w-full bg-zinc-800 h-1.5 rounded-lg shadow-[0_4px_20px_rgba(239,68,68,0.4)] border border-zinc-700/20"></div>
+                        <p class="text-[10px] text-zinc-500 text-center uppercase tracking-[0.2em] mt-3">MÀN HÌNH</p>
+                    </div>
+
+                    <!-- Seat Grid -->
+                    <div class="max-w-xl mx-auto">
+                        <div class="grid grid-cols-10 gap-3 text-center mb-8" id="seat-grid">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                        
+                        <!-- Seat Legend -->
+                        <div class="flex justify-center gap-6 text-sm">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-md bg-zinc-800 border border-zinc-700 inline-block"></span>
+                                <span class="text-zinc-400">Trống</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-md bg-red-600 border border-red-700 inline-block"></span>
+                                <span class="text-zinc-400">Đang chọn</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-md bg-zinc-600/30 border border-zinc-700/10 text-zinc-600 inline-block flex items-center justify-center text-xs">X</span>
+                                <span class="text-zinc-500">Đã đặt</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Panel Form -->
+                <div class="bg-zinc-950 border border-zinc-900 rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-lg font-bold text-white border-b border-zinc-900 pb-3 mb-4 uppercase tracking-wider">Thông Tin Đặt Vé</h3>
+                    
+                    <form asp-controller="Booking" asp-action="BookTickets" method="POST" id="bookingForm" class="space-y-4">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="suatChieuId" id="form-suat-chieu-id" />
+                        <input type="hidden" name="selectedSeats" id="form-selected-seats" />
+
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Tên Khách Hàng</label>
+                            <input type="text" name="tenKhachHang" required class="block w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent transition" placeholder="Họ và tên" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Số Điện Thoại</label>
+                            <input type="text" name="soDienThoai" required class="block w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent transition" placeholder="Số điện thoại" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Email (Không bắt buộc)</label>
+                            <input type="email" name="email" class="block w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent transition" placeholder="Địa chỉ email" />
+                        </div>
+
+                        <!-- Ticket details summary -->
+                        <div class="border-t border-zinc-900 pt-4 mt-6 space-y-2.5 text-sm text-zinc-300">
+                            <div class="flex justify-between">
+                                <span>Phòng chiếu:</span>
+                                <strong class="text-white" id="summary-room">-</strong>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Giá vé/ghế:</span>
+                                <strong class="text-white" id="summary-price">-</strong>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Ghế chọn:</span>
+                                <strong class="text-red-500 font-mono tracking-wide" id="summary-seats">-</strong>
+                            </div>
+                            <div class="flex justify-between border-t border-zinc-900 pt-3 text-base">
+                                <span class="font-bold text-white">Tổng tiền:</span>
+                                <strong class="text-red-500 font-extrabold" id="summary-total-price">0 VNĐ</strong>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full mt-6 py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold rounded-xl transition duration-150 transform hover:-translate-y-0.5 shadow-lg shadow-red-950/40">
+                            XÁC NHẬN ĐẶT VÉ
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentShowtimeId = 0;
+        let selectedSeats = [];
+        let pricePerSeat = 0;
+
+        async function loadSeats(showtimeId) {
+            currentShowtimeId = showtimeId;
+            selectedSeats = [];
+            
+            // Highlight showtime button
+            document.querySelectorAll('.showtime-btn').forEach(btn => {
+                btn.classList.remove('bg-red-600', 'border-transparent', 'text-white');
+                btn.classList.add('bg-zinc-950', 'border-zinc-800');
+            });
+            const selectedBtn = document.getElementById(`btn-showtime-${showtimeId}`);
+            selectedBtn.classList.remove('bg-zinc-950', 'border-zinc-800');
+            selectedBtn.classList.add('bg-red-600', 'border-transparent', 'text-white');
+
+            // Scroll to booking section
+            const bookingSection = document.getElementById('booking-section');
+            bookingSection.classList.remove('hidden');
+            bookingSection.scrollIntoView({ behavior: 'smooth' });
+
+            try {
+                const response = await fetch(`/Booking/GetSeats?suatChieuId=${showtimeId}`);
+                if (!response.ok) throw new Error('Không thể tải sơ đồ ghế');
+                
+                const data = await response.json();
+                pricePerSeat = data.giaVe;
+                
+                // Update subtitle and summary info
+                document.getElementById('booking-subtitle').innerText = `${data.phimTen} - Rạp: ${data.phong} (${data.ngayChieu} ${data.gioChieu})`;
+                document.getElementById('summary-room').innerText = data.phong;
+                document.getElementById('summary-price').innerText = formatCurrency(data.giaVe);
+                
+                document.getElementById('form-suat-chieu-id').value = data.suatChieuId;
+                
+                updateSummary();
+                renderSeatGrid(data.bookedSeats);
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function renderSeatGrid(bookedSeats) {
+            const grid = document.getElementById('seat-grid');
+            grid.innerHTML = '';
+            
+            // Generate rows A-G, columns 1-10
+            const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+            
+            rows.forEach(row => {
+                for (let col = 1; col <= 10; col++) {
+                    const seatCode = `${row}${col}`;
+                    const isBooked = bookedSeats.includes(seatCode);
+                    
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.innerText = seatCode;
+                    btn.className = 'py-2 border text-xs font-bold rounded-lg transition ';
+                    
+                    if (isBooked) {
+                        btn.className += 'bg-zinc-800/30 border-zinc-700/10 text-zinc-600 cursor-not-allowed';
+                        btn.disabled = true;
+                    } else {
+                        btn.className += 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-red-500 hover:text-red-500 cursor-pointer';
+                        btn.onclick = () => toggleSeat(seatCode, btn);
+                    }
+                    
+                    grid.appendChild(btn);
+                }
+            });
+        }
+
+        function toggleSeat(seatCode, btn) {
+            if (selectedSeats.includes(seatCode)) {
+                selectedSeats = selectedSeats.filter(s => s !== seatCode);
+                btn.classList.remove('bg-red-600', 'border-red-700', 'text-white');
+                btn.classList.add('bg-zinc-900', 'border-zinc-800', 'text-zinc-300');
+            } else {
+                selectedSeats.push(seatCode);
+                btn.classList.remove('bg-zinc-900', 'border-zinc-800', 'text-zinc-300');
+                btn.classList.add('bg-red-600', 'border-red-700', 'text-white');
+            }
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const seatsStr = selectedSeats.join(', ');
+            document.getElementById('summary-seats').innerText = seatsStr || '-';
+            document.getElementById('form-selected-seats').value = seatsStr;
+            
+            const total = selectedSeats.length * pricePerSeat;
+            document.getElementById('summary-total-price').innerText = formatCurrency(total);
+        }
+
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val);
+        }
+    </script>
+}

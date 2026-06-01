@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex font-sans">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-zinc-900 border-r border-zinc-800 flex flex-col fixed inset-y-0 left-0 z-20">
+        <div class="h-20 flex items-center px-6 border-b border-zinc-800">
+            <a href="@Url.Action("Index", "Home", new { area = "" })" class="text-xl font-extrabold tracking-wider text-white">
+                CINE<span class="text-red-600">PORTAL</span>
+            </a>
+        </div>
+        <nav class="flex-grow p-6 space-y-2">
+            <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-zinc-800 hover:text-white transition text-zinc-300">
+                <svg class="w-5 h-5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path></svg>
+                Dashboard
+            </a>
+            <a href="@Url.Action("Index", "TheLoai", new { area = "Admin" })" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-zinc-800 hover:text-white transition text-zinc-300">
+                <svg class="w-5 h-5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Quản lý Thể loại
+            </a>
+            <a href="@Url.Action("Index", "Phim", new { area = "Admin" })" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-zinc-800 hover:text-white transition text-zinc-300">
+                <svg class="w-5 h-5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+                Quản lý Phim
+            </a>
+            <a href="@Url.Action("Index", "SuatChieu", new { area = "Admin" })" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-zinc-800 hover:text-white transition text-zinc-300">
+                <svg class="w-5 h-5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Lịch & Suất chiếu
+            </a>
+        </nav>
+        <div class="p-6 border-t border-zinc-800 space-y-3">
+            <a href="@Url.Action("Index", "Home", new { area = "" })" class="flex items-center justify-center gap-2 w-full py-2.5 bg-zinc-950 border border-zinc-800 text-sm font-bold text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-lg transition">
+                Về Trang Chủ
+            </a>
+            <a href="@Url.Action("Logout", "Auth", new { area = "" })" class="flex items-center justify-center w-full py-2.5 bg-red-600/10 text-red-500 hover:bg-red-600 hover:text-white text-sm font-bold rounded-lg transition">
+                Đăng xuất
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content wrapper -->
+    <div class="pl-64 flex flex-col flex-grow">
+        <!-- Top Nav -->
+        <header class="h-20 bg-zinc-950 border-b border-zinc-900 flex items-center justify-between px-8 sticky top-0 z-10">
+            <h2 class="text-lg font-bold text-white uppercase tracking-wider">@ViewData["Title"]</h2>
+            <div class="flex items-center gap-4">
+                <span class="text-sm text-zinc-400">Đang đăng nhập: <strong class="text-white">@User.Identity?.Name</strong></span>
+                <span class="bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Administrator</span>
+            </div>
+        </header>
+
+        <!-- Main Body -->
+        <main class="p-8 flex-grow">
+            @if (TempData["Success"] != null)
+            {
+                <div class="mb-6 bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-lg flex items-center justify-between shadow-lg">
+                    <span class="text-sm font-medium">@TempData["Success"]</span>
+                    <button onclick="this.parentElement.remove()" class="text-emerald-400 hover:text-emerald-300">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="mb-6 bg-red-950/80 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg flex items-center justify-between shadow-lg">
+                    <span class="text-sm font-medium">@TempData["Error"]</span>
+                    <button onclick="this.parentElement.remove()" class="text-red-400 hover:text-red-300">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
